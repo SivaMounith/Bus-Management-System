@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: bus_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: mounith@2006
+      MYSQL_DATABASE: pv
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - mysql_data:/var/lib/mysql
+
+  # Java Web Application Service
+  web:
+    build: .
+    container_name: bus_web_app
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      DB_URL: "jdbc:mysql://db:3306/pv"
+      DB_USER: "root"
+      DB_PASSWORD: "mounith@2006"
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:

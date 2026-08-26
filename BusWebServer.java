@@ -10,10 +10,25 @@ import java.util.concurrent.Executors;
 
 public class BusWebServer {
 
-    private static final int PORT = 8080;
-    private static final String URL = "jdbc:mysql://localhost:3306/pv";
-    private static final String USER = "root";
-    private static final String PASSWORD = "mounith@2006";
+    private static final int PORT = getEnvInt("PORT", 8080);
+    private static final String URL = getEnv("DB_URL", "jdbc:mysql://localhost:3306/pv");
+    private static final String USER = getEnv("DB_USER", "root");
+    private static final String PASSWORD = getEnv("DB_PASSWORD", "mounith@2006");
+
+    private static String getEnv(String key, String defaultVal) {
+        String val = System.getenv(key);
+        return (val != null && !val.trim().isEmpty()) ? val.trim() : defaultVal;
+    }
+
+    private static int getEnvInt(String key, int defaultVal) {
+        String val = System.getenv(key);
+        if (val != null && !val.trim().isEmpty()) {
+            try {
+                return Integer.parseInt(val.trim());
+            } catch (NumberFormatException ignored) {}
+        }
+        return defaultVal;
+    }
 
     public static void main(String[] args) throws IOException {
         // Test database connection on startup
